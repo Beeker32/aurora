@@ -4,7 +4,7 @@ Aurora is a beautifully design, modern collection of offline games that can be p
 
 ### Quick Start
 
-Access the site here: https://beeker32.github.io/aurora
+Access the site here: https://aurora-games.netlify.app/
 
 **To play offline:**
 
