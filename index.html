@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aurora</title>
+<link rel="icon" href="img/aurora.png">
+<link rel="stylesheet" href="assets/new.min.css">
+<script src="i.js"></script>
+<style>
+/* === AURORA BRANDING & FULL SCREEN FIX === */
+:root {
+  --bg: #0b0b0e;
+  --bg-secondary: #14141b;
+  --card: #18181f;
+  --card-hover: #1f1f27;
+  --text: #ffffff;
+  --text-muted: #a1a1aa;
+  --accent-start: #6381ff;
+  --accent-end: #1eff7f;
+  --aurora-gradient: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+  --shadow: rgba(0,0,0,0.6);
+  --glass: rgba(18,18,24,0.85);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --card: #ffffff;
+    --card-hover: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --shadow: rgba(0,0,0,0.05);
+    --glass: rgba(255,255,255,0.9);
+  }
+}
+
+/* === BASE STYLES === */
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background 0.4s, color 0.4s;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+body {
+  display: flex; flex-direction: column; align-items: center;
+  padding-bottom: 80px;
+}
+
+/* === NAVBAR === */
+.navbar {
+  position: sticky; top: 0; left: 0; width: 100%; z-index: 100;
+  background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(128,128,128,0.1);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 15px 4%; box-sizing: border-box;
+}
+
+.nav-brand {
+  font-size: 32px; font-weight: 900;
+  background: var(--aurora-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -1px; margin: 0;
+  filter: drop-shadow(0 0 8px rgba(99, 129, 255, 0.3));
+}
+
+.nav-controls { display: flex; align-items: center; gap: 20px; }
+
+/* === BUTTONS & SWITCHES === */
+.btn {
+  background: var(--aurora-gradient);
+  color: #000;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  /* Updated Transition: smoother timing and slightly longer duration */
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn:hover {
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 12px 25px rgba(30, 255, 127, 0.4);
+  filter: brightness(1.2);
+  background: linear-gradient(135deg, var(--accent-end), var(--accent-start));
+}
+
+.btn:active {
+  transform: translateY(0px) scale(0.95);
+  transition: all 0.1s;
+}
+.btn-danger { background: #ff4444; color: #fff; }
+.btn-danger:hover { background: #cc0000; box-shadow: 0 4px 15px rgba(255,68,68,0.4); }
+
+.switch-wrapper { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+.switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: #333; border-radius: 34px; transition: .4s; cursor: pointer; }
+.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background: #fff; border-radius: 50%; transition: .4s; }
+input:checked + .slider { background: var(--aurora-gradient); }
+input:checked + .slider:before { transform: translateX(22px); }
+
+/* === TOOLBAR === */
+.toolbar {
+  width: 92%; max-width: 100%;
+  margin: 40px auto 20px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 25px;
+}
+
+.search-container { flex: 1; min-width: 250px; max-width: 600px; position: relative; }
+.search-container input {
+  width: 100%; padding: 16px 20px 16px 50px; border-radius: 18px; border: 1px solid rgba(128,128,128,0.1); outline: none;
+  background: var(--card); color: var(--text); font-size: 16px; font-weight: 500;
+  box-shadow: 0 8px 30px var(--shadow); transition: all 0.3s; box-sizing: border-box;
+}
+.search-container input:focus { border-color: var(--accent-start); box-shadow: 0 8px 30px rgba(99, 129, 255, 0.2); }
+.search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; fill: var(--text-muted); }
+
+.mode-select-wrapper { display: flex; align-items: center; gap: 15px; }
+.mode-select-wrapper span { font-weight: 700; font-size: 14px; color: var(--text-muted); }
+
+/* === CUSTOM DROPDOWN === */
+.mode-select { position: relative; display: inline-block; cursor: pointer; z-index: 50; }
+.mode-selected {
+  background: var(--card); padding: 14px 22px; border-radius: 16px;
+  box-shadow: 0 4px 20px var(--shadow); display: flex; align-items: center; justify-content: space-between;
+  gap: 15px; min-width: 180px; transition: all 0.3s; font-weight: 700; border: 1px solid rgba(128,128,128,0.1);
+}
+.mode-selected:hover { border-color: var(--accent-start); }
+.mode-options {
+  position: absolute; top: 100%; left: 0; right: 0; margin-top: 10px; background: var(--card);
+  border-radius: 16px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+  opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; border: 1px solid rgba(128,128,128,0.1);
+}
+.mode-select:hover .mode-options { opacity: 1; visibility: visible; transform: translateY(0); }
+.mode-option { padding: 14px 22px; transition: all 0.2s; border-bottom: 1px solid rgba(128,128,128,0.1); }
+.mode-option:hover { background: rgba(99, 129, 255, 0.1); color: var(--accent-end); }
+.mode-option input { display: none; }
+.mode-option label { display: block; cursor: pointer; font-weight: 600; }
+.mode-arrow { width: 18px; height: 18px; fill: var(--text); transition: transform 0.3s; }
+.mode-select:hover .mode-arrow { transform: rotate(180deg); }
+
+/* === DISGUISE PANEL === */
+#disguisePanel { width: 90%; max-width: 600px; margin: 0 auto 30px; display: none; animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+.disguise-inner { background: var(--card); padding: 30px; border-radius: 24px; box-shadow: 0 20px 50px var(--shadow); border: 1px solid rgba(128,128,128,0.1); }
+.disguise-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+.disguise-input { flex: 1; min-width: 200px; padding: 14px 18px; border-radius: 14px; background: var(--bg-secondary); border: 1px solid rgba(128,128,128,0.2); color: var(--text); font-size: 15px; outline: none; }
+.disguise-input:focus { border-color: var(--accent-start); }
+.presets { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 15px; }
+.presets img { width: 48px; height: 48px; cursor: pointer; border-radius: 12px; transition: 0.3s; background: #fff; padding: 5px; box-sizing: border-box; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+.presets img:hover { transform: translateY(-5px) scale(1.1); box-shadow: 0 8px 20px var(--accent-start); }
+
+/* === GAME GRID & CARDS (FULL SCREEN) === */
+.section-title {
+  grid-column: 1 / -1; width: 100%; text-align: left;
+  font-size: 32px; margin: 50px 0 15px; padding-bottom: 15px;
+  border-bottom: 3px solid transparent;
+  border-image: var(--aurora-gradient) 1;
+  font-weight: 800; color: var(--text);
+}
+
+#contain { width: 95%; max-width: 100%; margin: 0 auto; }
+#container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 30px; padding: 20px 0; justify-items: center;
+}
+
+@media (min-width: 768px) { #container { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+
+.card {
+  width: 100%; max-width: 240px; background: var(--card); border-radius: 24px;
+  box-shadow: 0 10px 30px var(--shadow); overflow: hidden; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex; flex-direction: column; align-items: center; padding: 18px; box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+.card:hover { transform: translateY(-12px); box-shadow: 0 20px 40px var(--shadow); border-color: var(--accent-start); background: var(--card-hover); }
+
+.img-wrapper { width: 100%; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; margin-bottom: 15px; background: #000; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+.card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.card:hover img { transform: scale(1.1); }
+
+.game-name { text-align: center; font-weight: 800; font-size: 16px; color: var(--text); margin-bottom: 15px; flex-grow: 1; display: flex; align-items: center; line-height: 1.3;}
+.card .btn { width: 100%; padding: 12px 0; }
+
+/* === OVERLAY === */
+#overlay { display: none; position: fixed; inset: 0; z-index: 9999; }
+.shade { position: absolute; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); }
+.cont { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 98vw; height: 98vh; background: #000; border-radius: 20px; overflow: hidden; box-shadow: 0 0 60px rgba(0,0,0,1); }
+#mainGame { width: 100%; height: 100%; border: none; position: relative; z-index: 2; }
+.close-overlay-btn {
+  position: absolute; top: 20px; right: 25px; z-index: 10;
+  background: rgba(255,255,255,0.1); color: white; border: none; border-radius: 50%;
+  width: 45px; height: 45px; font-size: 22px; font-weight: bold; cursor: pointer;
+  transition: 0.3s; backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;
+}
+.close-overlay-btn:hover { background: #ff4444; transform: rotate(90deg) scale(1.1); }
+.loader { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 70px; height: 70px; border: 8px solid #222; border-top: 8px solid var(--accent-end); border-radius: 50%; animation: spin 0.8s linear infinite; z-index: 1; }
+
+/* === STATS === */
+.stats { text-align: center; font-size: 16px; color: var(--text-muted); margin-top: 50px; font-weight: 600; letter-spacing: 0.5px;}
+
+/* === MOBILE FIXES === */
+@media (max-width: 768px) {
+  .toolbar { flex-direction: column; align-items: stretch; gap: 15px; }
+  .search-container { max-width: 100%; }
+  .mode-select-wrapper { justify-content: space-between; }
+  .navbar { padding: 15px 5%; }
+  .nav-brand { font-size: 26px; }
+}
+</style>
+</head>
+<body onload="setSavedTheme(); applyDisguise();">
+
+<nav class="navbar">
+  <h1 class="nav-brand">Aurora</h1>
+  <div class="nav-controls">
+    <div class="switch-wrapper">
+      <label class="switch">
+        <input type="checkbox" id="darkModeInput" checked onchange="changeTheme(this)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <button id="disguiseToggle" class="btn">Stealth</button>
+  </div>
+</nav>
+
+<div id="disguisePanel">
+  <div class="disguise-inner">
+    <h3 style="margin-top:0; color:var(--accent-start); font-size: 22px;">Stealth Mode</h3>
+
+    <div class="disguise-row">
+      <input type="text" id="tabName" class="disguise-input" placeholder="Custom Tab Title (e.g. Google Drive)">
+      <button onclick="applyTitle()" class="btn">Apply</button>
+    </div>
+
+    <div class="disguise-row">
+      <input type="file" id="tabIcon" accept="image/*" style="font-size:13px; max-width:200px; color:var(--text-muted);">
+      <button onclick="applyIcon()" class="btn">Icon</button>
+    </div>
+
+    <p style="margin: 20px 0 10px; font-weight: 700; font-size: 14px; color:var(--text-muted); text-transform: uppercase;">Quick Presets</p>
+    <div class="presets">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABsklEQVQYV6WPMY9MYRSGnzO5K5mrsczINCujkBh3ihU1CX9BMSsKtqTQ6mzDr5BFQiLRSkRoFRu7icIQ3YoCESHL3DEbmfMqzjc3d1BxmvPlS97nPK9J4n8mm75Yvsz00zkzYTYPkwypAbJ4e2xkyBuw0LpvPzfaMpURrgMUAIhgBZGBGgGznIzpGMx4OW7xatLGbBYGJJTecoHHu2h+pZ/vgP8gQ4YQw3GbB1+OQgIgkS80kYvR7igBHLkzaImi+Q1kZKEJuJB71WDvnpy1M1dBsPb0BqNJiWpGqSWN6GRJ05ELubiwvEJ33xLdxSVWT5xHVRclw8ilCoY89STwt7fu0V08BMD687thKM1biKhgM3CtwmhScu3xdSRR7pZVuPInDicDknoA+p0eRecY/U4PgOGH12y83WT783aAHDSrIBlAquBcOXmJ00dOUZ+i02Nw/CwPh4+4+exWfMqQjExuYIDC4vdwfQ7v786FEWSoAYiiucPgwDuGb9bnQlVloCw/stJ+T5F/j4MyrHxyUKCw+NsIIK4pbbAAy8gkWwUu2uzSDKT6+jMIINkdU93xH+YXTrImgXmBBtYAAAAASUVORK5CYII=" onclick="presetDisguise(this,'Classes')" title="Classes">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACt0lEQVQ4jY1TS2iUZxQ9997v/39nxsngpJqkOogPgkV84GMhtggS2k1BXSha6kIEC8WNFMEgmF+p6MKVIOLKjYr2AS2BFkoVuujGivhA0YVUQ8QuGsXRSf7H993rwlQFo/Qs7z2Hc87iAG+DprgBAGyKn5tCbP0nBj5uP+5s1aBODVRPLD+58M4Z2tK+/D43AoCV5zfOB+T62L9PakV7Ak81wua+xzg17/aY97q0+ikeTZINAPiVPH3pbgGHo1pcq9cqWZFpWfd5ufeD+1k83brZZIgAm+S+kcBAINiKc5vWcyy/w6sKE/090sZX0+/iUP8Il+qCONPgw9p4AH9ZCqYU+jrBqZURiI4SEwHQwIK5H1ZHvpn3zyMIq5kpRxSRylEzEIb+q5CCQbAVjdYOV4lWaxE8DBzF4FHqOtAYL44jEWaA/LgFV6X1xUXZQgSzFEwAsPi7zc1ppjdIuM988By72HJ/9cq2H1fZaUrKVnQtSqzf5+olZqe53hPV5fQZOgwASfCDrupmWxkCQM7MUFi5FyCjHcgilPtAIIDE5xqkTgs98x4A4CXnti1iwq4wEZTA4ESgeX72xhfDl5CmnKZgGrCf0fHDLjEiIkMGJcbu8Z/Qotbg959wqF00IwcD2Fneqi+5GaHpFQECIEfFFugtd+zel0sj7xMjhpF2UMvXEmBRz867v3FcXVfm7TCr0S2ze3tIoS9Tw8AwPCeHr68esQ0PzgRUmq6TF8M9f17ewACViPNBwzOqVIRmdtd8COOlllkR/EQZfFaGMivEZ/6Hj7b7sRl9DHruy0bYT4AJYNS50juaLNs5Y07v3DVdtS4BxcIuFpFYWGIhF0vMzGPVhhASWjP6y7fNS7cvGEBvbMFo3cFnnxPLLLAFU5AIgAAEKIjZAHXm/cM/hpq/TortXcv933gBpn4539/Ch68AAAAASUVORK5CYII=" onclick="presetDisguise(this,'My Drive - Google Drive')" title="Google Drive">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACIklEQVQ4jYWSS0iUURTHf/fe8RvHooE2VlT2FNqUGWmNEYUR9lhEEVJhUIsoXOQuap1Rq6KHNQt3LaPAIOxhlNTChUwLMU3NR1CklUzg6xvPd1ro2KhTHjjcA/e8/uf/hzmmqsUiEheRLhHxp/2TiDxQ1aK5+ZmFeSJSrwuYiMRVNZKuMxnFz51zu9T3GX/6iPGmRqS/F5WAUMEawuUVRI5UYjwPEWl2zlUYY8YMgIjUW2vPBkPfSV6uYbKvJ+uW3rZSojfuABAEQdw5d96oajHQqr7P8IUqpL8X43lEjp3EK4mBtfgt75l4+4po7U3cytWZPbcyjUlTidv642ipDu7foX7bh2zgs92jDhHpUlWdbNmuEw15OvqweqE7ZjboCAEFADrSjs1LkRM7NAt3+bWRebfYudFx9XguwFqbwePs9z/mT/6NLdAHMBpex28W0/C1Y1Zy05VFM75nUwiAZVGT/v5sgdcA3UurOPUrxvXOFhJD7fOmdn4LeNc5NbpkfWimv5mWZ8KXFKdfXqInOYBnc6gsPEjZ8mKssbQOtvEkMczYl0oK8z3un4lgppbYkhZS3Fp7bnD0Jxeba+lODmTFviFcxq29NeRHDUEQ1DnnqtNSjohIo3Nutx+keNz9gmf9zfQkB0ChYMkK9q2KcaLwMJFQGFV9Y4w5YIwZzyBBI2lRLcD9PVXN/SdFqlokInUi0iEiE9P+UUTuqurmufl/AKTzsFGmvUNUAAAAAElFTkSuQmCC" onclick="presetDisguise(this,'Google')" title="Google">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB+0lEQVQ4jY2TvWsUQRjGf7M7u7PZS3J3XtKKRlQsgmBlZeAqU1kIgsFCTxE7QQgB/Q9ExD8gaCki2IhgrhCLCCJYWYmVmMuHwUiO7O3u7eyOxZ63m/OzeJnhnXme95n3mVecv9O52NNjD2PteWRAZiATIytFpIABZcWR7+y1xPzSTpiD/wAYjbTYKxlHsqj8a9XGhKYxnhHGgvUtSZoKMAVBHClP7pedg2cPa66eszgx4yOEwAC73YRnL2OevpCkmRiSyEJeXnXuZMLSlQquYxNGms5mzFRdUq+6tC44fFnr8uadKhMUb675KTcXPFzHZvV9wP1Hhm7XRlqa+TMR03WzD1xSkEufOwWT4y7fd/vcXYZeYEMGWguet53fNtUqyz92EIQQfPjYpxdYf3dj4IgsJ4QBAME/bDSFnVb54NNnMMYwe9yl4mX/8RcMFmmReP0W9oKEWtVl8TpM+ilkYAvD2WbC7VsaV2aUny2alwNTZm+eTli8UcGRNmGoWdvoM3VAUqs6GGO496BLe0XlBGakB2TwatVh51uPaws2R2c8jhwaw2DY/Brz+Emf9oo7BINANC/tV1Aut0nQjoT6REQSC9Y6D0YNvbsTgEkhlx1GslTckKHV4e8the6M8Hz8r52Cl4sjynbCl7CganbQiShNqhiajVBz5ftD6ATaARn+sBDd0AAAAAElFTkSuQmCC" onclick="presetDisguise(this,'Clever | Portal')" title="Clever">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVQ4jWN0bvse////nwkMDIwCDKSBB4yMzA2MTm1f7jP8Z1AgUTMMfGCiQDMDAwODAAsyb28VN1G6nNu+wtlMFNjOwMDAwIDiAmSTiQXUdcFoGOAPA1yuGxxh8IECBzxgYmBgKGRgZHhAut7/HxgYGBoB3s8g7yv6EgQAAAAASUVORK5CYII=" onclick="presetDisguise(this,'Google Docs')" title="Google Docs">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACEUlEQVQ4jcWSP0jUYRjHP8/7/t7z/JelHAhJEN2QUmKFp1DkkIVubVK0NCSI0ODWdksNQRQJQhq0NQQ1ZYM5aIiY1iZEdIKQQ/BT01S8636/92nIjgyusb7Ld/n+4fnywP+GAMw2NdW7hO3cNW7hfC4X/s2gr0jFB2z7znY8V9fDusmC0YQddcaMO1+c+nDqeFc589adxq6oIpiyVsargmBUsxiTSaediQsn86pYkZbqZMX42sXMkGYxpdYsJjzXOaTLdeOBo4U8BBq3ksEFd699kitvbsRtyxNE6sFItRO5tzrTnvlyyd0EWJ0pPnQJ+rw3+MhjRJj43hS9XLpMAPD0wjBLuRf0zN7G+oiCT1Ahpi8ffW8FqLC2Oi89VXi21DG808rzrSNsp3OYynrUasxcy1Ue9z7RsOZwmMST957AmObAmOa89ySN8FmT4eDGWX22e4xg78A9UlxUYKXxNPczDwYo5kecCAoo4ESQOBq51XZ0YDFqIClxadjSUABOI/lYk16rnV4cjNB+gU2BzQjtr51+P5hrDNYSovK7Z18AQKUvWIDU5MJYLHTHQndqcmEMoDLC/qkPfrGIART1cakh9Xr+3T6194KzIILGP72mY52iIvMeH3r1obW2UO6RxJgCsQ9RH+J1PtfbUQyyWfFnHun1hm8cAljZYaNcwLaVtweD+ARAYSv1Fcn6ctp/hx+qpdgPE5JfygAAAABJRU5ErkJggg==" onclick="presetDisguise(this,'Drafts (24) - G-Mail')" title="Gmail">
+    </div>
+
+    <div style="text-align:center; margin-top:30px;">
+      <button onclick="removeDisguise()" class="btn btn-danger" style="width:100%; padding:15px;">Clear Disguise</button>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="search-container">
+    <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input type="text" id="search-input" placeholder="Search across 100+ games..." autocomplete="off">
+  </div>
+
+  <div class="mode-select-wrapper">
+    <span>Launch Mode:</span>
+    <div class="mode-select">
+      <div class="mode-selected"><span>New Tab</span>
+        <svg class="mode-arrow" viewBox="0 0 512 512"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+      </div>
+      <div class="mode-options">
+        <div class="mode-option"><input type="radio" name="gameMode" id="mode-game" value="game" onchange="changeGameMode(this)"><label for="mode-game">New Tab</label></div>
+        <div class="mode-option"><input type="radio" name="gameMode" id="mode-embed" value="embed" onchange="changeGameMode(this)"><label for="mode-embed">This Tab (Overlay)</label></div>
+        <div class="mode-option"><input type="radio" name="gameMode" id="mode-blank" value="blank" onchange="changeGameMode(this)"><label for="mode-blank">Blank Tab</label></div>
+        <div class="mode-option"><input type="radio" name="gameMode" id="mode-direct" value="direct" onchange="changeGameMode(this)"><label for="mode-direct">Replace Tab</label></div>
+        <div class="mode-option"><input type="radio" name="gameMode" id="mode-raw" value="raw" onchange="changeGameMode(this)"><label for="mode-raw">Raw Link</label></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="contain"></div>
+
+<p class="stats">Currently showing <strong id="totalGames" style="color:var(--accent-end);">0</strong> games</p>
+
+<div id="overlay">
+  <div class="shade" onclick="closeOverlay()"></div>
+  <div class="cont">
+    <button class="close-overlay-btn" onclick="closeOverlay()" title="Close Game">✕</button>
+    <div class="loader"></div>
+    <iframe id="mainGame" onload="document.querySelector('.loader').style.display='none'"></iframe>
+  </div>
+</div>
+
+<script>
+// === ORIGINAL DATA PRESERVED ===
+const gamesList = [
+  { title: "Games", type: "section" },
+  { name: "Minecraft", href: "games/gamefolders/minecraft/index.html" },
+  { name: "Five Nights at Epstein's", href: "games/fnae.html" },
+  { name: "Snake", href: "games/gamefolders/snake/index.html" },
+  { name: "Geometry Dash" },
+  { name: "Subway Surfers", href: "games/gamefolders/subwaysurfers/index.html" },
+  { name: "Spelunky", href: "games/gamefolders/spelunky/index.html" },
+  { name: "Drive Mad", href: "games/gamefolders/drivemad/drivemad.html" },
+  { name: "FNAF", href: "games/fnaf.html" },
+  { name: "FNAF 2", href: "games/fnaf2.html" },
+  { name: "FNAF 3", href: "games/fnaf3.html" },
+  { name: "FNAF 4", href: "games/fnaf4.html" },
+  { name: "Friday Night Funkin" },
+  { name: "Fruit Ninja", href: "games/gamefolders/fruitninja/fruitninja.html" },
+  { name: "Cookie Clicker", href: "games/gamefolders/cookie/index.html" },
+  { name: "Plants Vs. Zombies", href: "games/pvz.html" },
+  { name: "Bloons Tower Defense 5" },
+  { name: "1 on 1 Soccer" },
+  { name: "2048" },
+  { name: "40x Escape" },
+  { name: "A Dance of Fire and Ice", href: "games/gamefolders/fireice/index.html" },
+  { name: "Agario Lite" },
+  { name: "AI Creatures", href: "games/gamefolders/aicreatures/index.html" },
+  { name: "Bloons Tower Defense 1" },
+  { name: "Bloons Tower Defense 2" },
+  { name: "Bloxorz" },
+  { name: "Breaking The Bank" },
+  { name: "Burrito Bison", href: "games/gamefolders/burritobison/burritobison.html" },
+  { name: "Cat Ninja" },
+  { name: "Cell Machine", href: "games/gamefolders/cellmachine/index.html" },
+  { name: "Crossy Road", href: "games/gamefolders/crossyroad/index.html" },
+  { name: "Cube Field", href: "games/gamefolders/cubefield/index.html" },
+  { name: "Cut The Rope", href: "games/gamefolders/cuttherope/index.html" },
+  { name: "Duck Life 1" },
+  { name: "Duck Life 2" },
+  { name: "Duck Life 3" },
+  { name: "Duck Life 4" },
+  { name: "Duck Life 5" },
+  { name: "Edge Not Found" },
+  { name: "Escaping The Prison" },
+  { name: "Evil Glitch" },
+  { name: "Fleeing The Complex" },
+  { name: "Flood Runner 4" },
+  { name: "Fluid Simulator" },
+  { name: "FNAF PS", href: "games/fnafps.html" },
+  { name: "FNAF UCN", href: "games/fnafucn.html" },
+  { name: "Game Inside a Game", href: "games/gamefolders/gameinsideagame/index.html" },
+  { name: "Glass City", href: "games/gamefolders/glasscity/glasscity.html" },
+  { name: "Grey Box Testing", href: "games/gamefolders/greybox/index.html" },
+  { name: "Hole IO" },
+  { name: "Hollow Knight" },
+  { name: "Infiltrating The Airship" },
+  { name: "Its Raining Boxes" },
+  { name: "Jelly Truck" },
+  { name: "Jetpack Joyride" },
+  { name: "Learn To Fly 1" },
+  { name: "Learn To Fly 2" },
+  { name: "Learn To Fly 3" },
+  { name: "Learn To Fly Idle" },
+  { name: "Level Devil" },
+  { name: "Madalin Stunt Cars", href: "games/gamefolders/madalinstuntcars/madalinstuntcars.html" },
+  { name: "Mountain Maze" },
+  { name: "Ninja vs EVILCORP" },
+  { name: "Offline Paradise" },
+  { name: "Pacman" },
+  { name: "Paper.io 2" },
+  { name: "Parking Fury" },
+  { name: "Parking Fury 2" },
+  { name: "QWOP" },
+  { name: "Radius Raid" },
+  { name: "Raft Wars" },
+  { name: "Raft Wars 2" },
+  { name: "Rolling Forests" },
+  { name: "Rooftop Snipers" },
+  { name: "Rooftop Snipers 2" },
+  { name: "Sand Game" },
+  { name: "Sausage Flip" },
+  { name: "Slope" },
+  { name: "Slope 2", href: "games/gamefolders/slope2/index.html" },
+  { name: "Spacebar Clicker" },
+  { name: "Stack" },
+  { name: "Stealing The Diamond" },
+  { name: "Stickman Hook" },
+  { name: "Stickman Life" },
+  { name: "Suika Game" },
+  { name: "T Rex" },
+  { name: "Tag" },
+  { name: "Tanuki Sunset", href: "games/gamefolders/tanukisunset/tanukisunset.html" },
+  { name: "Tetris" },
+  { name: "The Impossible Quiz" },
+  { name: "There Is No Game", href: "games/gamefolders/thereisnogame/index.html" },
+  { name: "Tomb of The Mask", href: "games/gamefolders/tombofthemask/index.html" },
+  { name: "Tube Jumpers" },
+  { name: "Tunnel Rush", href: "games/gamefolders/tunnelrush/tunnelrush.html" },
+  { name: "Undertale" },
+  { name: "Use Boxmen" },
+  { name: "Wordle" },
+  { name: "Worlds Hardest Game" },
+
+  { title: "Retrogaming", type: "section" },
+  { name: "Celeste" },
+  { name: "Just One Boss" },
+  { name: "Super Mario 64" },
+  { name: "Super Mario RPG" },
+
+  { title: "Tools", type: "section" },
+  { name: "Code Editor", type: "raw" },
+  { name: "Ruffle Flash Player", href: "games/gamefolders/Ruffle/Ruffle.html" },
+  { name: "Web Retro" }
+];
+
+// === INITIALIZATION ===
+let totalGames = 0;
+const container = document.createElement('div');
+container.id = 'container';
+
+gamesList.forEach(game => {
+  if (game.title) {
+    const section = document.createElement('h2');
+    section.className = 'section-title';
+    section.textContent = game.title;
+    container.appendChild(section);
+    return;
+  }
+  totalGames++;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.onclick = (e) => {
+    if(e.target.tagName !== 'BUTTON') openGame(link.href, game.name, img.src, game.type);
+  };
+
+  const imgName = game.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const imgWrapper = document.createElement('div');
+  imgWrapper.className = 'img-wrapper';
+  const img = document.createElement('img');
+  img.src = game.img || `img/${imgName}.png`;
+  img.alt = game.name;
+  imgWrapper.appendChild(img);
+
+  const title = document.createElement('div');
+  title.className = 'game-name';
+  title.textContent = game.name;
+
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Play';
+  btn.onclick = () => openGame(link.href, game.name, img.src, game.type);
+
+  const link = document.createElement('a');
+  link.href = game.href || `games/${imgName}.html`;
+  link.style.display = 'none';
+  if (game.type === 'raw') link.dataset.mode = 'raw';
+
+  card.append(imgWrapper, title, btn, link);
+  container.appendChild(card);
+});
+
+document.getElementById('contain').appendChild(container);
+document.getElementById('totalGames').textContent = totalGames;
+
+// === MODES & SEARCH ===
+const savedMode = localStorage.getItem('gameMode') || 'game';
+const savedRadio = document.getElementById(`mode-${savedMode}`);
+if (savedRadio) {
+  savedRadio.checked = true;
+  document.querySelector('.mode-selected span').textContent = savedRadio.nextElementSibling.textContent;
+}
+
+function changeGameMode(el) {
+  localStorage.setItem('gameMode', el.value);
+  document.querySelector('.mode-selected span').textContent = el.nextElementSibling.textContent;
+}
+
+document.getElementById('search-input').addEventListener('input', function(e) {
+  const term = e.target.value.toLowerCase();
+  document.querySelectorAll('.card').forEach(card => {
+    const name = card.querySelector('.game-name').textContent.toLowerCase();
+    card.style.display = name.includes(term) ? '' : 'none';
+  });
+});
+
+// === LAUNCHING LOGIC ===
+function openGame(url, name, icon, type) {
+  let mode = localStorage.getItem('gameMode') || 'game';
+  if (type === 'raw') mode = 'raw';
+
+  if (mode === 'raw') return window.open(url);
+  if (mode === 'direct') return location.href = `games/gamefolders/aurora.html?src=${url}&name=${name}&icon=${icon}`;
+  if (mode === 'blank') {
+    const win = window.open();
+    win.document.write(`<iframe src="games/gamefolders/aurora.html?src=${url}&name=${name}&icon=${icon}" style="border:none;width:100vw;height:100vh"></iframe>`);
+    return;
+  }
+  if (mode === 'game') return window.open(`games/gamefolders/aurora.html?src=${url}&name=${name}&icon=${icon}`);
+  if (mode === 'embed') {
+    document.querySelector('.loader').style.display = 'block';
+    document.getElementById('mainGame').src = url;
+    document.getElementById('overlay').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').style.display = 'none';
+  document.getElementById('mainGame').src = '';
+  document.body.style.overflow = '';
+}
+
+// === THEME & DISGUISE ===
+function changeTheme(el) {
+  document.body.style.background = el.checked ? 'var(--bg)' : 'var(--bg)';
+  localStorage.setItem('theme', el.checked ? 'dark' : 'light');
+}
+
+function setSavedTheme() {
+  const isDark = localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.getElementById('darkModeInput').checked = isDark;
+}
+
+const ogTitle = document.title;
+const ogIcon = document.querySelector('link[rel="icon"]').href;
+
+function getStored(key) {
+  const data = localStorage.getItem('games');
+  if (!data) return null;
+  try { return JSON.parse(data)[key]; } catch { return null; }
+}
+function store(key, value) {
+  let obj = {};
+  try { obj = JSON.parse(localStorage.getItem('games') || '{}'); } catch {}
+  obj[key] = value;
+  localStorage.setItem('games', JSON.stringify(obj));
+}
+function applyDisguise() {
+  const title = getStored('title');
+  const icon = getStored('icon');
+  document.title = title || ogTitle;
+  const link = document.querySelector('link[rel="icon"]') || document.createElement('link');
+  link.rel = 'icon'; link.href = icon || ogIcon;
+  document.head.appendChild(link);
+}
+function applyTitle() {
+  const val = document.getElementById('tabName').value.trim();
+  if (val) { store('title', val); applyDisguise(); }
+}
+function applyIcon() {
+  const file = document.getElementById('tabIcon').files[0];
+  if (!file) return alert("Select an image first");
+  const reader = new FileReader();
+  reader.onload = e => { store('icon', e.target.result); applyDisguise(); };
+  reader.readAsDataURL(file);
+}
+function removeDisguise() {
+  localStorage.removeItem('games');
+  document.getElementById('tabName').value = '';
+  document.getElementById('tabIcon').value = '';
+  applyDisguise();
+}
+function presetDisguise(img, title) {
+  store('icon', img.src);
+  store('title', title);
+  applyDisguise();
+}
+
+document.getElementById('disguiseToggle').addEventListener('click', function() {
+  const panel = document.getElementById('disguisePanel');
+  const isHidden = panel.style.display === 'none' || panel.style.display === '';
+  panel.style.display = isHidden ? 'block' : 'none';
+  this.classList.toggle('active');
+});
+
+applyDisguise();
+</script>
+</body>
+</html>
